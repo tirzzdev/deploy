@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CamProX+ — Kamera Pro Android dengan Live Photo & Cinematic Bokeh</title>
+  <meta name="description" content="CamProX+ kamera Android pro: Live Photo, Cinematic Bokeh, Auto-HD, glass UI. Ringan, stabil, siap kreator." />
+  <meta name="theme-color" content="#05060a" />
+  <link rel="icon" href="logo-sm.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060a;
+      --bg2: #0a0c14;
+      --card: rgba(18, 20, 32, 0.66);
+      --card-hover: rgba(24, 28, 44, 0.85);
+      --glass: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hover: rgba(255, 214, 10, 0.45);
+      --text: #eef0f6;
+      --muted: #9aa3b8;
+      --accent: #5eead4;
+      --accent2: #a78bfa;
+      --accent3: #38bdf8;
+      --gold: #ffd60a;
+      --gold2: #ffb800;
+      --radius: 24px;
+      --shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% -10%, rgba(255, 214, 10, 0.12), transparent 55%),
+        radial-gradient(ellipse 55% 45% at 88% 5%, rgba(167, 139, 250, 0.18), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 50% 110%, rgba(94, 234, 212, 0.12), transparent 55%),
+        radial-gradient(ellipse 40% 30% at 80% 70%, rgba(56, 189, 248, 0.08), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+      animation: aurora 18s ease-in-out infinite alternate;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes aurora {
+      0% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
+      100% { transform: scale(1.08) rotate(2deg); filter: hue-rotate(12deg); }
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse 100% 80% at 50% 50%, transparent 40%, rgba(0,0,0,0.45) 100%);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      padding: 0 1rem;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 0.7rem 0 0.9rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(18, 22, 36, 0.85), rgba(10, 12, 20, 0.88));
+      backdrop-filter: blur(24px) saturate(1.6);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 16px 48px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.08),
+        inset 0 -1px 0 rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .nav-inner::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,214,10,0.55), rgba(167,139,250,0.55), transparent);
+      opacity: 0.8;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 11px;
+      box-shadow:
+        0 0 0 1px rgba(255, 214, 10, 0.35),
+        0 0 14px rgba(255, 214, 10, 0.45);
+    }
+    .brand-text {
+      background: linear-gradient(120deg, #fff 10%, #ffd60a 45%, #a5f3fc 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    .nav-links a:not(.btn) {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:not(.btn):hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.07);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.7rem 1.35rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.25s;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffd60a 0%, #ffb800 45%, #ff8c00 100%);
+      color: #2a1a00;
+      box-shadow:
+        0 10px 28px rgba(255, 184, 0, 0.45),
+        0 0 0 1px rgba(255,255,255,0.25) inset,
+        0 -1px 0 rgba(0,0,0,0.25) inset;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+      animation: shimmer 3.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { left: -100%; }
+      60% { left: 100%; }
+      100% { left: 100%; }
+    }
+    .btn-primary:hover {
+      box-shadow:
+        0 16px 44px rgba(255, 184, 0, 0.6),
+        0 0 0 1px rgba(255,255,255,0.35) inset;
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.22);
+    }
+
+    .hero {
+      padding: 5.5rem 0 4.5rem;
+      text-align: center;
+      position: relative;
+    }
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 12s ease-in-out infinite;
+    }
+    .hero-orb.o1 { width: 280px; height: 280px; background: rgba(255,214,10,0.28); top: 4%; left: 6%; }
+    .hero-orb.o2 { width: 240px; height: 240px; background: rgba(167,139,250,0.32); top: 18%; right: 8%; animation-delay: -4s; }
+    .hero-orb.o3 { width: 200px; height: 200px; background: rgba(94,234,212,0.28); bottom: 8%; left: 42%; animation-delay: -8s; }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -22px) scale(1.12); }
+    }
+
+    .hero-logo {
+      width: 148px;
+      height: 148px;
+      margin: 0 auto 1.8rem;
+      position: relative;
+      z-index: 1;
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-logo::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #ffd60a, #ff8c00, #a78bfa, #5eead4, #ffd60a);
+      filter: blur(14px);
+      opacity: 0.7;
+      animation: spin 10s linear infinite;
+      z-index: -2;
+    }
+    .hero-logo::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #ffd60a, #ffb800, #5eead4, #a78bfa, #ffd60a);
+      animation: spin 8s linear infinite;
+      z-index: -1;
+    }
+    .hero-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: relative;
+      z-index: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1a1c26, #07080d 70%);
+      box-shadow:
+        inset 0 0 40px rgba(255, 214, 10, 0.15),
+        0 20px 50px rgba(0,0,0,0.6);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 1rem;
+      border-radius: 999px;
+      background: rgba(255, 214, 10, 0.1);
+      border: 1px solid rgba(255, 214, 10, 0.32);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 0 20px rgba(255, 214, 10, 0.15);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffd60a;
+      box-shadow: 0 0 10px #ffd60a;
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.65; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6.5vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 1.05;
+      margin-bottom: 1.15rem;
+      background: linear-gradient(120deg, #fff 10%, #ffd60a 35%, #a5f3fc 70%, #c4b5fd 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 0 30px rgba(255, 214, 10, 0.15));
+    }
+    .hero .tagline {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-cta .btn { padding: 0.9rem 1.8rem; font-size: 0.95rem; }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    section {
+      padding: 4.5rem 0;
+      position: relative;
+    }
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.9rem;
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255, 214, 10, 0.08);
+      border: 1px solid rgba(255, 214, 10, 0.25);
+      box-shadow: 0 0 20px rgba(255, 214, 10, 0.08);
+    }
+    .section-label::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+    .section-title {
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      margin-bottom: 0.85rem;
+      line-height: 1.15;
+      background: linear-gradient(120deg, #fff 30%, #a5f3fc 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-desc {
+      color: var(--muted);
+      max-width: 580px;
+      margin-bottom: 2.25rem;
+      font-size: 1rem;
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.1rem;
+    }
+    .bento .card { grid-column: span 2; }
+    .bento .card.wide { grid-column: span 3; }
+
+    @media (max-width: 980px) {
+      .bento { grid-template-columns: repeat(4, 1fr); }
+      .bento .card, .bento .card.wide { grid-column: span 2; }
+    }
+    @media (max-width: 640px) {
+      .bento { grid-template-columns: 1fr; }
+      .bento .card, .bento .card.wide { grid-column: span 1; }
+    }
+
+    .card {
+      background: linear-gradient(160deg, rgba(22, 26, 42, 0.88), rgba(10, 12, 20, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.55rem 1.5rem;
+      backdrop-filter: blur(16px) saturate(1.3);
+      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.07),
+        0 10px 28px rgba(0,0,0,0.4);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 0%), rgba(255,214,10,0.16), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,214,10,0.6), transparent 35%, transparent 65%, rgba(167,139,250,0.55));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+    .card:hover {
+      border-color: rgba(255,214,10,0.38);
+      box-shadow:
+        0 28px 60px rgba(0,0,0,0.6),
+        0 0 50px rgba(255,214,10,0.18),
+        inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover::after { opacity: 1; }
+
+    .icon-orb {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      position: relative;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 214, 10, 0.18), transparent 55%),
+        linear-gradient(145deg, #1a1d2c, #0b0d14);
+      border: 1px solid rgba(255, 214, 10, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.14),
+        inset 0 -6px 16px rgba(0,0,0,0.5),
+        0 8px 22px rgba(0,0,0,0.45),
+        0 0 26px rgba(255, 214, 10, 0.14);
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s;
+      z-index: 1;
+    }
+    .icon-orb::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 24px;
+      background: conic-gradient(from 0deg, rgba(255,214,10,0.6), transparent 30%, transparent 70%, rgba(167,139,250,0.5), rgba(255,214,10,0.6));
+      z-index: -1;
+      opacity: 0.6;
+      filter: blur(6px);
+      transition: opacity 0.4s;
+    }
+    .icon-orb::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+      pointer-events: none;
+    }
+    .icon-orb svg {
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      z-index: 1;
+    }
+    .card:hover .icon-orb {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.18),
+        inset 0 -6px 16px rgba(0,0,0,0.5),
+        0 12px 28px rgba(0,0,0,0.55),
+        0 0 40px rgba(255, 214, 10, 0.32);
+    }
+    .card:hover .icon-orb::before { opacity: 1; }
+    .card:hover .icon-orb svg { transform: scale(1.08) rotate(-4deg); }
+
+    .card h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+      position: relative;
+      z-index: 1;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+    .card .tag-row {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .mini-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255,214,10,0.1);
+      border: 1px solid rgba(255,214,10,0.28);
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+    .mode-pill {
+      background: linear-gradient(160deg, rgba(24, 28, 44, 0.85), rgba(12, 14, 22, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.45rem 1.25rem 1.25rem;
+      cursor: default;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 6px 18px rgba(0,0,0,0.3);
+    }
+    .mode-pill::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .mode-pill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,214,10,0.09), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .mode-pill:hover {
+      border-color: rgba(255,214,10,0.35);
+      transform: translateY(-5px);
+      box-shadow:
+        0 16px 36px rgba(0,0,0,0.5),
+        0 0 24px rgba(255,214,10,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .mode-pill:hover::before { opacity: 1; }
+    .mode-pill:hover::after { opacity: 1; }
+
+    .mode-pill .num-bg {
+      position: absolute;
+      top: 0.4rem;
+      right: 0.6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: rgba(255, 214, 10, 0.08);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .mode-pill .num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.55rem;
+      display: inline-flex;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255,214,10,0.1);
+      border: 1px solid rgba(255,214,10,0.28);
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 0 12px rgba(255,214,10,0.15);
+    }
+    .mode-pill h4 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.42rem;
+      position: relative;
+      z-index: 1;
+    }
+    .mode-pill p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+      line-height: 1.55;
+    }
+    .mode-bar {
+      height: 2px;
+      width: 100%;
+      border-radius: 2px;
+      margin-top: 0.9rem;
+      background: linear-gradient(90deg, rgba(255,214,10,0.7), rgba(167,139,250,0.5), transparent);
+      opacity: 0.45;
+      transition: opacity 0.3s;
+    }
+    .mode-pill:hover .mode-bar { opacity: 1; }
+
+    .zoom-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 1.1rem;
+    }
+    .zoom-btn {
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .zoom-btn:hover {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.25);
+      transform: translateY(-2px);
+    }
+    .zoom-btn.active {
+      background: linear-gradient(135deg, rgba(255,214,10,0.28), rgba(255,184,0,0.18));
+      border-color: rgba(255,214,10,0.65);
+      color: var(--gold);
+      box-shadow:
+        0 8px 22px rgba(255,214,10,0.3),
+        inset 0 0 0 1px rgba(255,214,10,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+    .spec-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      padding: 0.9rem 1.05rem;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(24, 28, 44, 0.85), rgba(12, 14, 22, 0.9));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .spec-chip::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--gold), var(--accent2));
+      opacity: 0.85;
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .spec-chip:hover {
+      border-color: rgba(255,214,10,0.35);
+      transform: translateY(-3px);
+      box-shadow:
+        0 12px 28px rgba(0,0,0,0.45),
+        0 0 20px rgba(255,214,10,0.15);
+    }
+    .spec-chip .k {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+    .spec-chip .v {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .download-box {
+      background: linear-gradient(145deg, rgba(20, 24, 40, 0.96), rgba(8, 10, 18, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 2.75rem 2.25rem;
+      text-align: center;
+      box-shadow:
+        0 28px 70px rgba(0,0,0,0.65),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .download-box::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 75%;
+      height: 95%;
+      background: radial-gradient(circle, rgba(255,214,10,0.18), transparent 70%);
+      pointer-events: none;
+      animation: pulseGlow 5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+    }
+    .download-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,214,10,0.55), transparent 35%, transparent 65%, rgba(167,139,250,0.55));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .download-box h2 {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.55rem;
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(120deg, #fff, #ffd60a 45%, #a5f3fc 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .download-box > p {
+      color: var(--muted);
+      margin-bottom: 1.85rem;
+      font-size: 0.95rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .changelog {
+      text-align: left;
+      background: rgba(0,0,0,0.4);
+      border-radius: 18px;
+      padding: 1.4rem 1.45rem;
+      margin: 1.85rem 0 1rem;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 1;
+    }
+    .changelog h4 {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--gold);
+      margin-bottom: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: 0.32rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(255,214,10,0.1);
+      border: 1px solid rgba(255,214,10,0.28);
+      box-shadow: 0 0 16px rgba(255,214,10,0.12);
+    }
+    .changelog ul {
+      list-style: none;
+      color: var(--muted);
+      display: grid;
+      gap: 0.3rem;
+    }
+    .changelog li {
+      padding: 0.48rem 0.68rem 0.48rem 2rem;
+      position: relative;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+    .changelog li:hover { background: rgba(255,255,255,0.035); }
+    .changelog li::before {
+      content: '▸';
+      position: absolute;
+      left: 0.8rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .changelog li strong { color: var(--text); }
+
+    .sha {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 0.95rem;
+      opacity: 0.85;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.35);
+      border: 1px dashed var(--border);
+    }
+
+    .download-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    .download-actions .btn { padding: 0.9rem 1.7rem; font-size: 0.92rem; }
+
+    .install-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1.1rem;
+      padding: 0.75rem 1.05rem;
+      border-radius: 12px;
+      background: rgba(255,214,10,0.06);
+      border: 1px solid rgba(255,214,10,0.22);
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3.25rem 0 2.75rem;
+      margin-top: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      position: relative;
+      overflow: hidden;
+    }
+    footer::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 65%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--accent), transparent);
+      opacity: 0.7;
+      box-shadow: 0 0 12px var(--gold);
+    }
+    footer a { color: var(--gold); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+    footer .credits { margin-top: 0.85rem; font-size: 0.78rem; opacity: 0.8; }
+    footer .deploy-note {
+      margin-top: 1.25rem; font-size: 0.72rem; opacity: 0.6;
+      max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.55;
+    }
+
+    @media (max-width: 720px) {
+      .nav-links a:not(.btn) { display: none; }
+      .hero { padding: 3.75rem 0 3rem; }
+      .hero-logo { width: 116px; height: 116px; }
+      .download-box { padding: 2.25rem 1.35rem; }
+      section { padding: 3.25rem 0; }
+      .hero-orb { display: none; }
+      .icon-orb { width: 58px; height: 58px; border-radius: 18px; }
+      .icon-orb svg { width: 32px; height: 32px; }
+    }
+    @media (max-width: 420px) {
+      .hero h1 { font-size: 2rem; }
+      .btn { padding: 0.65rem 1.15rem; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-logo">
+          <img src="logo-sm.png" alt="CamProX+" width="38" height="38" />
+        </span>
+        <span class="brand-text">CamProX+</span>
+      </a>
+      <div class="nav-links">
+        <a href="#fitur">Fitur</a>
+        <a href="#mode">Mode</a>
+        <a href="#download">Download</a>
+        <a href="#download" class="btn btn-primary">Unduh APK</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-orb o1"></div>
+      <div class="hero-orb o2"></div>
+      <div class="hero-orb o3"></div>
+
+      <div class="hero-logo">
+        <img src="logo.png" alt="CamProX+ Logo" width="148" height="148" />
+      </div>
+      <div class="badge">
+        <span class="dot"></span>
+        v1.6 · Live Photo & Real Zoom
+      </div>
+      <h1>Kamera pro di genggaman.<br />Live, Cinematic, Stabil.</h1>
+      <p class="tagline">
+        CamProX+ menghadirkan Live Photo, bokeh sinematik, Auto-HD, dan antarmuka kaca yang responsif — dibuat untuk kreator Android.
+      </p>
+      <div class="hero-cta">
+        <a href="#download" class="btn btn-primary">Unduh CamProX+</a>
+        <a href="#fitur" class="btn btn-ghost">Lihat Fitur</a>
+      </div>
+      <div class="hero-meta">
+        <span><span class="dot"></span> Android 8.0+</span>
+        <span>Jetpack Compose + CameraX</span>
+        <span>Live Photo · Depth Bokeh · Auto-HD</span>
+      </div>
+    </section>
+
+    <section id="fitur">
+      <div class="wrap">
+        <p class="section-label">Fitur unggulan</p>
+        <h2 class="section-title">Dirancang untuk hasil yang terlihat profesional</h2>
+        <p class="section-desc">Setiap kontrol dioptimalkan agar cepat, stabil, dan sesuai kemampuan nyata sensor HP kamu.</p>
+
+        <div class="bento">
+          <article class="card wide">
+            <div class="icon-orb">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="icLens1" cx="35%" cy="30%" r="75%">
+                    <stop offset="0%" stop-color="#fff8d0"/>
+                    <stop offset="45%" stop-color="#ffd60a"/>
+                    <stop offset="100%" stop-color="#ff8c00"/>
+                  </radialGradient>
+                  <linearGradient id="icBody1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2a2e42"/>
+                    <stop offset="100%" stop-color="#12141e"/>
+                  </linearGradient>
+                </defs>
+                <rect x="6" y="14" width="36" height="24" rx="6" fill="url(#icBody1)" stroke="#ffd60a" stroke-width="1.4"/>
+                <rect x="16" y="9" width="16" height="7" rx="2" fill="url(#icBody1)" stroke="#ffd60a" stroke-width="1.4"/>
+                <circle cx="24" cy="26" r="9" fill="url(#icLens1)" stroke="#fff8d0" stroke-width="1"/>
+                <circle cx="24" cy="26" r="4.5" fill="#0a0c14"/>
+                <circle cx="21.5" cy="23.5" r="1.8" fill="#fff" opacity="0.9"/>
+                <circle cx="36" cy="19" r="1.4" fill="#5eead4"/>
+                <circle cx="36" cy="19" r="1.4" fill="#5eead4" opacity="0.6">
+                  <animate attributeName="opacity" values="0.6;1;0.6" dur="1.8s" repeatCount="indefinite"/>
+                </circle>
+                <path d="M8 20 L4 20 L4 26 L8 26" fill="none" stroke="#5eead4" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="4" cy="23" r="1.6" fill="#5eead4"/>
+              </svg>
+            </div>
+            <h3>Live Photo</h3>
+            <p>Rekam momen bergerak: clip singkat sebelum & sesudah shutter, disimpan sebagai JPEG + MP4 berpasangan. Thumbnail bertanda LIVE.</p>
+            <div class="tag-row">
+              <span class="mini-tag">JPEG + MP4</span>
+              <span class="mini-tag">1.5s BUFFER</span>
+              <span class="mini-tag">LIVE BADGE</span>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="icon-orb">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="icClap" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffd60a"/>
+                    <stop offset="100%" stop-color="#ff8c00"/>
+                  </linearGradient>
+                  <radialGradient id="icLens2" cx="40%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#fff8d0"/>
+                    <stop offset="40%" stop-color="#ffd60a"/>
+                    <stop offset="100%" stop-color="#a78bfa"/>
+                  </radialGradient>
+                </defs>
+                <rect x="6" y="18" width="36" height="22" rx="4" fill="#12141e" stroke="#ffd60a" stroke-width="1.4"/>
+                <rect x="6" y="12" width="36" height="7" rx="2" fill="url(#icClap)" stroke="#ffd60a" stroke-width="1.2"/>
+                <path d="M11 12 L15 19 M19 12 L23 19 M27 12 L31 19 M35 12 L39 19" stroke="#12141e" stroke-width="1.6"/>
+                <circle cx="24" cy="29" r="6.5" fill="url(#icLens2)"/>
+                <circle cx="24" cy="29" r="3" fill="#0a0c14"/>
+                <circle cx="22.4" cy="27.4" r="1.1" fill="#fff" opacity="0.9"/>
+                <circle cx="38" cy="34" r="1.5" fill="#5eead4" opacity="0.8"/>
+              </svg>
+            </div>
+            <h3>Cinematic Bokeh</h3>
+            <p>Blur latar berbasis depth (f/1.4–f/16). Portrait & Cinematic mode dengan slider aperture dan opsi Lite / DEPTH.</p>
+            <div class="tag-row">
+              <span class="mini-tag">f/1.4–f/16</span>
+              <span class="mini-tag">DEPTH MAP</span>
+              <span class="mini-tag">HD VIDEO</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon-orb">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="icLens3" cx="35%" cy="30%" r="75%">
+                    <stop offset="0%" stop-color="#e0f7ff"/>
+                    <stop offset="45%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#5eead4"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="21" cy="21" r="12" fill="url(#icLens3)" stroke="#fff" stroke-width="1.4" opacity="0.95"/>
+                <circle cx="21" cy="21" r="6.5" fill="#0a0c14"/>
+                <circle cx="17.5" cy="17.5" r="2.4" fill="#fff" opacity="0.9"/>
+                <circle cx="21" cy="21" r="9.5" fill="none" stroke="#ffd60a" stroke-width="0.9" opacity="0.7"/>
+                <line x1="30" y1="30" x2="41" y2="41" stroke="#ffd60a" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="30" y1="30" x2="41" y2="41" stroke="#fff8d0" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+                <circle cx="38" cy="14" r="3" fill="none" stroke="#ffd60a" stroke-width="1.2"/>
+                <circle cx="38" cy="14" r="1" fill="#ffd60a"/>
+              </svg>
+            </div>
+            <h3>Hardware Zoom</h3>
+            <p>Zoom mengikuti kemampuan optik nyata perangkat. Tidak ada fake crop — hanya hasil sensor asli.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-orb">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="icSpark" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff8d0"/>
+                    <stop offset="55%" stop-color="#ffd60a"/>
+                    <stop offset="100%" stop-color="#ff8c00"/>
+                  </radialGradient>
+                </defs>
+                <path d="M24 6 L27.5 19 L40 21.5 L30.5 29 L33.5 41 L24 34 L14.5 41 L17.5 29 L8 21.5 L20.5 19 Z" fill="url(#icSpark)" stroke="#fff8d0" stroke-width="1" stroke-linejoin="round"/>
+                <circle cx="24" cy="23" r="2.4" fill="#fff" opacity="0.9"/>
+                <path d="M38 12 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6z" fill="#5eead4" opacity="0.9"/>
+                <circle cx="11" cy="37" r="1.4" fill="#a78bfa" opacity="0.9"/>
+              </svg>
+            </div>
+            <h3>Auto-HD Photo</h3>
+            <p>Pipeline lokal: denoise, sharpen, HDR-ish, glass/vivid treatment, ukuran asli.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-orb">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="icGlass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#a78bfa"/>
+                    <stop offset="50%" stop-color="#5eead4"/>
+                    <stop offset="100%" stop-color="#38bdf8"/>
+                  </linearGradient>
+                </defs>
+                <rect x="7" y="9" width="34" height="30" rx="6" fill="rgba(167,139,250,0.12)" stroke="url(#icGlass)" stroke-width="1.6"/>
+                <rect x="11" y="14" width="26" height="3" rx="1.5" fill="#5eead4" opacity="0.7"/>
+                <circle cx="15" cy="24" r="2.5" fill="#ffd60a"/>
+                <circle cx="22" cy="24" r="2.5" fill="#a78bfa"/>
+                <circle cx="29" cy="24" r="2.5" fill="#5eead4"/>
+                <rect x="12" y="31" width="24" height="3" rx="1.5" fill="#ffd60a" opacity="0.85"/>
+                <circle cx="15" cy="14" r="0.9" fill="#fff" opacity="0.8"/>
+              </svg>
+            </div>
+            <h3>Glass UI & Capsule</h3>
+            <p>Panel kaca, mode rail beranimasi, shutter pulse, fokus reticle, kontrol kapsul halus.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-orb">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="icTools" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffd60a"/>
+                    <stop offset="100%" stop-color="#a78bfa"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="17" cy="17" r="7" fill="none" stroke="url(#icTools)" stroke-width="2"/>
+                <line x1="22" y1="22" x2="32" y2="32" stroke="#ffd60a" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="31" cy="14" r="2.2" fill="#5eead4"/>
+                <circle cx="37" cy="20" r="2.2" fill="#ffd60a"/>
+                <circle cx="37" cy="28" r="2.2" fill="#a78bfa"/>
+                <rect x="29" y="36" width="12" height="4" rx="2" fill="#38bdf8" opacity="0.85"/>
+              </svg>
+            </div>
+            <h3>Tools lengkap</h3>
+            <p>Aspect 4:3 / 16:9, rule-of-thirds, exposure, monochrome, filter/LUT, watermark.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="mode">
+      <div class="wrap">
+        <p class="section-label">Mode kamera</p>
+        <h2 class="section-title">Satu rail untuk semua gaya</h2>
+        <p class="section-desc">Ganti mode dengan animasi soft. Setiap mode punya perilaku capture yang jelas.</p>
+
+        <div class="modes">
+          <div class="mode-pill">
+            <span class="num-bg">01</span>
+            <div class="num">PHOTO</div>
+            <h4>Photo</h4>
+            <p>Still capture cepat + Auto-HD pipeline. Siap dibuka di galeri sistem.</p>
+            <div class="mode-bar"></div>
+          </div>
+          <div class="mode-pill">
+            <span class="num-bg">02</span>
+            <div class="num">VIDEO</div>
+            <h4>Video</h4>
+            <p>Rekam dengan kualitas CameraX (FHD / UHD bila didukung), flash & exposure tetap aktif.</p>
+            <div class="mode-bar"></div>
+          </div>
+          <div class="mode-pill">
+            <span class="num-bg">03</span>
+            <div class="num">CINE</div>
+            <h4>Cinematic</h4>
+            <p>Still / video dengan depth bokeh. Slider f-stop + badge HD • f/x.x saat merekam.</p>
+            <div class="mode-bar"></div>
+          </div>
+          <div class="mode-pill">
+            <span class="num-bg">04</span>
+            <div class="num">PORTRAIT</div>
+            <h4>Portrait</h4>
+            <p>Foto dengan blur subjek-prioritas. Overlay fase: Auto-HD → Depth → Bokeh → Simpan.</p>
+            <div class="mode-bar"></div>
+          </div>
+          <div class="mode-pill">
+            <span class="num-bg">05</span>
+            <div class="num">LIVE</div>
+            <h4>Live</h4>
+            <p>Toggle Live: buffer video singkat + still. Thumbnail LIVE membuka motion clip.</p>
+            <div class="mode-bar"></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 2.5rem;">
+          <p class="section-label">Kontrol zoom</p>
+          <div class="zoom-row" id="zoomRow">
+            <span class="zoom-btn active">1×</span>
+            <span class="zoom-btn">2×</span>
+            <span class="zoom-btn">3×</span>
+            <span class="zoom-btn">5×</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <p class="section-label">Teknis</p>
+        <h2 class="section-title">Dibangun di atas fondasi modern</h2>
+        <div class="grid-3" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.15rem; margin-top:1.75rem;">
+          <article class="card">
+            <h3>CameraX + Compose</h3>
+            <p>Preview, ImageCapture, VideoCapture, ImageAnalysis dalam UseCaseGroup. UI 100% Jetpack Compose.</p>
+          </article>
+          <article class="card">
+            <h3>Depth lokal</h3>
+            <p>Estimasi kedalaman via prior + edge + saliency, dirapikan guided filter. Bokeh Gaussian setelah capture.</p>
+          </article>
+          <article class="card">
+            <h3>Tanpa fake ultrawide</h3>
+            <p>Hanya path CameraX multi-camera atau logical zoom sub-1× yang valid. Tidak ada scale preview atau crop digital.</p>
+          </article>
+        </div>
+        <div class="specs">
+          <div class="spec-chip"><span class="k">Min</span><span class="v">Android 8.0</span></div>
+          <div class="spec-chip"><span class="k">UI</span><span class="v">Glass + Capsule</span></div>
+          <div class="spec-chip"><span class="k">Zoom</span><span class="v">Hardware real</span></div>
+          <div class="spec-chip"><span class="k">Live</span><span class="v">JPEG + MP4 pair</span></div>
+          <div class="spec-chip"><span class="k">Bokeh</span><span class="v">f/1.4 – f/16</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <div class="download-box">
+          <p class="section-label" style="justify-content:center; display:inline-flex;">Rilis</p>
+          <h2>CamProX+ v1.6</h2>
+          <p>Live Photo timing fix · Hardware zoom · Cinematic & Portrait depth blur · Glass UI polish</p>
+
+          <div class="download-actions">
+            <a href="https://www.mediafire.com/file/p8wnvxaie6pvci9/CamProXPlus.zip/file" class="btn btn-primary" id="btn-download" target="_blank" rel="noopener">
+              Unduh APK
+            </a>
+            <a href="https://t.me/camproxplus" class="btn btn-ghost" target="_blank" rel="noopener">Komunitas Telegram</a>
+          </div>
+
+          <div class="changelog">
+            <h4>Changelog v1.6</h4>
+            <ul>
+              <li><strong>Live Photo:</strong> sinkronisasi timestamp shutter + trim clip 1.5s pasca-shutter</li>
+              <li><strong>Hardware zoom:</strong> mengikuti kemampuan optik nyata perangkat</li>
+              <li><strong>Portrait & Cinematic:</strong> depth blur dengan slider f-stop + mode Lite</li>
+              <li><strong>Auto-HD pipeline:</strong> untuk still (lokal, bukan generative AI)</li>
+              <li><strong>UI glass panel:</strong> mode rail spring, shutter pulse, capsule controls</li>
+              <li><strong>Tools:</strong> aspect ratio, grid, exposure, filter/LUT, watermark opsional</li>
+            </ul>
+            <p class="sha">Sumber: CamProXPlus Updated · package com.smoothcam.pro</p>
+          </div>
+
+          <p class="install-note">
+            Setelah unduh, izinkan “Install from unknown sources” di Android. APK belum ditandatangani di environment ini — gunakan build resmi kamu.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <strong style="color:var(--text);">CamProX+</strong> — kamera pro Android dengan Live Photo & cinematic bokeh
+      <div class="credits">
+        Developer CamProXPlus @tirzzdev· © 2026
+      </div>
+      <p class="deploy-note">
+        New Project.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.zoom-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--mx', x + '%');
+        card.style.setProperty('--my', y + '%');
+        const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -6;
+        const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>
